@@ -575,16 +575,27 @@ export function ruralChance(country: CountryId, year: number): number {
   return seriesAt(countryById(country).rural, year)
 }
 
+const adultKeywords = ["加盟","创业","下海","投身","产业","开设","投资","买房","购房","求职","就业","打工","进厂","经商","炒股","结婚","成家","辞职","外贸","公司","企业","职场","工作","大学","高考"];
+
 export function eventFor(country: CountryId, year: number, age: number): HistoryEvent | null {
   const priv = matchPrivateEvent(year, age);
   if (priv) return priv;
-  const matches = EVENTS.filter((item) => {
-    if (item.year !== year) return false
-    if (age < item.minAge || age > item.maxAge) return false
-    return item.countries === 'ALL' || item.countries.includes(country)
-  })
-  if (matches.length === 0) return null
-  return matches.find((m) => m.countries !== 'ALL') ?? matches[0]
+
+  const candidates = EVENTS.filter((ev) => {
+    if (ev.year !== year) return false;
+    if (Array.isArray(ev.countries) && !ev.countries.includes(country)) return false;
+
+    const fullText = JSON.stringify(ev);
+    const isAdultEvent = adultKeywords.some((k) => fullText.includes(k));
+    const effectiveMinAge = isAdultEvent ? Math.max(ev.minAge || 0, 18) : (ev.minAge || 0);
+
+    if (age < effectiveMinAge) return false;
+    if (age < 13 && (ev.category === 'economic' || ev.category === 'political')) return false;
+    return true;
+  });
+
+  if (candidates.length === 0) return null;
+  return candidates[0];
 }
 
 export function findEvent(id: string): HistoryEvent | undefined {
