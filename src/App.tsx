@@ -228,7 +228,7 @@ export default function App() {
               </span>
               <h2 className="text-3xl sm:text-4xl font-extrabold tracking-wide">在宏大历史的浪尖，抉择你的一生</h2>
               <p className="text-sm sm:text-base text-[#5e4c3a] max-w-2xl mx-auto leading-relaxed">
-                从战后废墟到智能奇点，横跨八十载风云变幻。每一次时代的号外降临，你的抉择都将决定一生命运与平行世界的走向。
+                从百废待兴到智能时代，横跨八十载风云变幻。每一次时代的号外降临，你的抉择都将决定一生命运与平行世界的走向。
               </p>
             </div>
 
@@ -249,7 +249,7 @@ export default function App() {
                     {mode === 'blind' && <CheckCircle2 className="w-5 h-5 text-[#9c2b2b]" />}
                   </div>
                   <p className="text-xs text-[#5e4c3a] leading-relaxed">
-                    完全随机降生于岁月长河 · 中国的任意国度与时空节点，体验未知的命运洪流。
+                    随机降生于 1949–2026 年中国大地的城市或乡村，体验未知的命运洪流。
                   </p>
                 </div>
                 <span className="text-[10px] text-[#9c2b2b] font-semibold tracking-wider uppercase">Recommended</span>
@@ -306,7 +306,7 @@ export default function App() {
                     {mode === 'custom' && <CheckCircle2 className="w-5 h-5 text-[#9c2b2b]" />}
                   </div>
                   <p className="text-xs text-[#5e4c3a] leading-relaxed">
-                    精准设定初始国度、出生年份、性别及家境阶层。
+                    精准设定出生年份、性别及家境阶层。
                   </p>
                 </div>
                 {mode === 'custom' && (
