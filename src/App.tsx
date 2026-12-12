@@ -224,7 +224,7 @@ export default function App() {
           >
             <div className="text-center space-y-3">
               <span className="inline-block px-3 py-1 bg-[#9c2b2b]/10 text-[#9c2b2b] text-xs font-bold tracking-widest rounded-full uppercase">
-                Historical Simulation 1946–2026
+                Historical Simulation 1949–2026
               </span>
               <h2 className="text-3xl sm:text-4xl font-extrabold tracking-wide">在宏大历史的浪尖，抉择你的一生</h2>
               <p className="text-sm sm:text-base text-[#5e4c3a] max-w-2xl mx-auto leading-relaxed">
@@ -484,7 +484,7 @@ export default function App() {
               {/* Title Header */}
               <div className="text-center border-b-2 border-[#241c15] pb-6 space-y-2">
                 <span className="text-xs font-mono tracking-widest uppercase text-[#5e4c3a]">
-                  Post-War Eighty Years (1946–2026) · Official Dossier
+                  Post-War Eighty Years (1949–2026) · Official Dossier
                 </span>
                 <h2 className="text-3xl sm:text-4xl font-black tracking-wider">
                   {finalRun.name} 之生平档案
@@ -862,7 +862,7 @@ export default function App() {
 )}
       {/* Footer */}
       <footer className="w-full max-w-4xl text-center py-6 text-xs text-[#5e4c3a]/70 font-mono border-t border-[#241c15]/10 mt-6">
-        岁月长河 · 中国 (1946–2026) · 确定性历史推演模拟引擎
+        岁月长河 · 中国 (1949–2026) · 确定性历史推演模拟引擎
       </footer>
     </div>
   )
