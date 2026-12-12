@@ -1,3 +1,4 @@
+import { loadPrivateDrafts, savePrivateDrafts, type PrivateEventDraft } from './data/privateEvents';
 import { useState, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { toPng } from 'html-to-image'
@@ -46,6 +47,30 @@ import type {
 type AppView = 'welcome' | 'playing' | 'ended' | 'branching' | 'comparison'
 
 export default function App() {
+  const [secretClicks, setSecretClicks] = useState(0);
+  const [showWorkshop, setShowWorkshop] = useState(false);
+  const [privateList, setPrivateList] = useState<PrivateEventDraft[]>(() => loadPrivateDrafts());
+  const [draftForm, setDraftForm] = useState<Omit<PrivateEventDraft, 'id'>>({
+    year: 1998, minAge: 22, title: '', summary: '',
+    choiceALabel: '南下闯荡', choiceADetail: '背起行囊奔赴沿海新城，在时代浪潮中开辟新天地。',
+    choiceATag: '敢为人先', choiceAWealth: 8, choiceAKnowledge: 4, choiceASocial: 5,
+    choiceBLabel: '扎根故土', choiceBDetail: '守在熟悉的家乡深耕本业，岁月安稳静好。',
+    choiceBTag: '守望乡梓', choiceBWealth: 3, choiceBKnowledge: 3, choiceBSocial: 7
+  });
+  const handleChopClick = () => {
+    const next = secretClicks + 1;
+    if (next >= 5) { setSecretClicks(0); setShowWorkshop(true); } else { setSecretClicks(next); }
+  };
+  const handleAddPrivate = () => {
+    if (!draftForm.title.trim() || !draftForm.summary.trim()) return;
+    const updated = [{ ...draftForm, id: String(Date.now()) }, ...privateList];
+    setPrivateList(updated); savePrivateDrafts(updated);
+    setDraftForm({ ...draftForm, title: '', summary: '' });
+  };
+  const handleDeletePrivate = (id: string) => {
+    const updated = privateList.filter((item) => item.id !== id);
+    setPrivateList(updated); savePrivateDrafts(updated);
+  };
   const [view, setView] = useState<AppView>('welcome')
 
   // Creation options
@@ -153,7 +178,7 @@ export default function App() {
       setExporting(true)
       const dataUrl = await toPng(archiveRef.current, { cacheBust: true, quality: 0.95 })
       const link = document.createElement('a')
-      link.download = `战后八十年-${finalRun?.name || '档案'}.png`
+      link.download = `岁月长河 · 中国-${finalRun?.name || '档案'}.png`
       link.href = dataUrl
       link.click()
     } catch (err) {
@@ -172,10 +197,10 @@ export default function App() {
       {/* Top Header / Stamp */}
       <header className="w-full max-w-4xl flex items-center justify-between pb-4 mb-4 border-b border-[#241c15]/20">
         <div className="flex items-center gap-3">
-          <div className="chop text-sm font-bold">绝密档案</div>
+          <div onClick={handleChopClick} className="chop text-sm font-bold cursor-pointer select-none">绝密档案</div>
           <div>
-            <h1 className="text-xl sm:text-2xl font-black tracking-widest font-serif">战后八十年</h1>
-            <p className="text-xs text-[#5e4c3a] tracking-wider">1946–2026 确定性人生模拟与平行世界推演</p>
+            <h1 className="text-xl sm:text-2xl font-black tracking-widest font-serif">岁月长河 · 中国</h1>
+            <p className="text-xs text-[#5e4c3a] tracking-wider">1949–2026 · 中国时代人生与平行抉择推演</p>
           </div>
         </div>
         {view !== 'welcome' && (
@@ -224,7 +249,7 @@ export default function App() {
                     {mode === 'blind' && <CheckCircle2 className="w-5 h-5 text-[#9c2b2b]" />}
                   </div>
                   <p className="text-xs text-[#5e4c3a] leading-relaxed">
-                    完全随机降生于战后八十年的任意国度与时空节点，体验未知的命运洪流。
+                    完全随机降生于岁月长河 · 中国的任意国度与时空节点，体验未知的命运洪流。
                   </p>
                 </div>
                 <span className="text-[10px] text-[#9c2b2b] font-semibold tracking-wider uppercase">Recommended</span>
@@ -246,7 +271,7 @@ export default function App() {
                     {mode === 'parents' && <CheckCircle2 className="w-5 h-5 text-[#9c2b2b]" />}
                   </div>
                   <p className="text-xs text-[#5e4c3a] leading-relaxed">
-                    指定父辈年代，推演战后婴儿潮或特定时代的成长印记。
+                    指定父辈年代（50后至90后），推演特定代际的成长与时代印记。
                   </p>
                 </div>
                 {mode === 'parents' && (
@@ -790,9 +815,54 @@ export default function App() {
         )}
       </AnimatePresence>
 
+      {showWorkshop && (
+  <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+    <div className="bg-[#f7f2e7] text-[#241c15] border-2 border-[#9c2b2b] rounded-lg max-w-xl w-full max-h-[85vh] overflow-y-auto p-5 shadow-2xl text-xs">
+      <div className="flex items-center justify-between border-b border-[#241c15]/20 pb-2.5 mb-3">
+        <div>
+          <h2 className="text-base font-black font-serif text-[#9c2b2b]">私人事件工坊（仅当前设备本地存储）</h2>
+          <p className="text-[#5e4c3a]">数据保存在浏览器 localStorage，绝不上传公开仓库</p>
+        </div>
+        <button onClick={() => setShowWorkshop(false)} className="px-2.5 py-1 font-bold border border-[#241c15]/40 rounded">关闭</button>
+      </div>
+      <div className="grid grid-cols-2 gap-2.5 mb-2.5">
+        <label className="flex flex-col gap-1"><span className="font-bold">触发年份（0为不限）</span><input type="number" value={draftForm.year} onChange={(e) => setDraftForm({ ...draftForm, year: Number(e.target.value) })} className="border border-[#241c15]/30 rounded px-2 py-1 bg-white" /></label>
+        <label className="flex flex-col gap-1"><span className="font-bold">触发年龄（岁）</span><input type="number" value={draftForm.minAge} onChange={(e) => setDraftForm({ ...draftForm, minAge: Number(e.target.value) })} className="border border-[#241c15]/30 rounded px-2 py-1 bg-white" /></label>
+      </div>
+      <div className="space-y-2 mb-3">
+        <input type="text" placeholder="事件标题" value={draftForm.title} onChange={(e) => setDraftForm({ ...draftForm, title: e.target.value })} className="w-full border border-[#241c15]/30 rounded px-2 py-1.5 bg-white font-bold" />
+        <textarea rows={2} placeholder="事件背景描述..." value={draftForm.summary} onChange={(e) => setDraftForm({ ...draftForm, summary: e.target.value })} className="w-full border border-[#241c15]/30 rounded px-2 py-1 bg-white" />
+        <div className="grid grid-cols-2 gap-2">
+          <div className="p-2 border border-[#241c15]/20 rounded bg-white/60 space-y-1">
+            <div className="font-bold text-[#9c2b2b]">抉择 A</div>
+            <input type="text" placeholder="选项A标题" value={draftForm.choiceALabel} onChange={(e) => setDraftForm({ ...draftForm, choiceALabel: e.target.value })} className="w-full border border-[#241c15]/30 rounded px-1.5 py-1 bg-white" />
+            <input type="text" placeholder="选项A结果" value={draftForm.choiceADetail} onChange={(e) => setDraftForm({ ...draftForm, choiceADetail: e.target.value })} className="w-full border border-[#241c15]/30 rounded px-1.5 py-1 bg-white" />
+            <input type="text" placeholder="印记标签" value={draftForm.choiceATag} onChange={(e) => setDraftForm({ ...draftForm, choiceATag: e.target.value })} className="w-full border border-[#241c15]/30 rounded px-1.5 py-1 bg-white" />
+          </div>
+          <div className="p-2 border border-[#241c15]/20 rounded bg-white/60 space-y-1">
+            <div className="font-bold text-[#5e4c3a]">抉择 B</div>
+            <input type="text" placeholder="选项B标题" value={draftForm.choiceBLabel} onChange={(e) => setDraftForm({ ...draftForm, choiceBLabel: e.target.value })} className="w-full border border-[#241c15]/30 rounded px-1.5 py-1 bg-white" />
+            <input type="text" placeholder="选项B结果" value={draftForm.choiceBDetail} onChange={(e) => setDraftForm({ ...draftForm, choiceBDetail: e.target.value })} className="w-full border border-[#241c15]/30 rounded px-1.5 py-1 bg-white" />
+            <input type="text" placeholder="印记标签" value={draftForm.choiceBTag} onChange={(e) => setDraftForm({ ...draftForm, choiceBTag: e.target.value })} className="w-full border border-[#241c15]/30 rounded px-1.5 py-1 bg-white" />
+          </div>
+        </div>
+        <button onClick={handleAddPrivate} className="w-full py-1.5 bg-[#9c2b2b] text-white font-bold rounded">+ 写入私人档案库</button>
+      </div>
+      <div className="border-t border-[#241c15]/20 pt-2.5 space-y-1.5">
+        <div className="font-bold">已存私人事件（{privateList.length} 条）</div>
+        {privateList.map((item) => (
+          <div key={item.id} className="flex items-center justify-between bg-white/80 p-1.5 rounded border border-[#241c15]/15">
+            <span><b className="text-[#9c2b2b]">[{item.year > 0 ? item.year + '年' : '不限'}·{item.minAge}岁]</b> {item.title}</span>
+            <button onClick={() => handleDeletePrivate(item.id)} className="text-red-700 ml-2">删除</button>
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+)}
       {/* Footer */}
       <footer className="w-full max-w-4xl text-center py-6 text-xs text-[#5e4c3a]/70 font-mono border-t border-[#241c15]/10 mt-6">
-        战后八十年 (1946–2026) · 确定性历史推演模拟引擎
+        岁月长河 · 中国 (1946–2026) · 确定性历史推演模拟引擎
       </footer>
     </div>
   )

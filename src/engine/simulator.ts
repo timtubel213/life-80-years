@@ -49,18 +49,8 @@ function applyDelta(stats: Stats, delta: StatDelta): { next: Stats; changed: Sta
 /**
  * 抽选出生国家（按照 1946–2026 年宏观世界人口大致权重加权）
  */
-function pickCountry(rng: SeededRng, year: number): CountryId {
-  const cWeights: Array<{ id: CountryId; weight: number }> = [
-    { id: 'CN', weight: year < 1980 ? 28 : 22 },
-    { id: 'IN', weight: year < 1980 ? 20 : 25 },
-    { id: 'US', weight: 8 },
-    { id: 'JP', weight: year < 1970 ? 5 : 2 },
-    { id: 'DE', weight: year < 1970 ? 4 : 2 },
-    { id: 'KR', weight: 2 },
-  ]
-  const ids = cWeights.map((c) => c.id)
-  const weights = cWeights.map((c) => c.weight)
-  return rng.weightedPick(ids, weights)
+function pickCountry(_rng: SeededRng, _year: number): CountryId {
+  return 'CN';
 }
 
 /**
