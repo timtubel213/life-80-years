@@ -1,3 +1,4 @@
+import { TreeHoleWidget } from './components/TreeHoleWidget';
 import { loadPrivateDrafts, savePrivateDrafts, type PrivateEventDraft } from './data/privateEvents';
 import { useState, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
@@ -446,7 +447,8 @@ export default function App() {
                 </div>
               )}
 
-              {/* Action Controls */}
+              <TreeHoleWidget year={simState.currentYear} age={currentRecord?.age ?? 0} city={(simState as any).city || (simState as any).hometown || '神州'} />
+          {/* Action Controls */}
               <div className="pt-4 border-t border-[#241c15]/20 flex flex-wrap items-center justify-between gap-3">
                 <div className="text-xs text-[#5e4c3a] font-mono">
                   当前年份: <span className="font-bold text-[#241c15]">{simState.currentYear}</span> / {END_YEAR}
